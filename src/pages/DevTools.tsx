@@ -309,8 +309,8 @@ export default function DevTools() {
           <CardDescription>
             Calls <code>catalog-import</code> with the Rathbones account ID. Uses OpenAI to expand
             module skeletons into full chapters, assessment blueprints and evidence tasks. Idempotent
-            — re-running updates existing rows. <strong>Requires OPENAI_API_KEY</strong> set in
-            Supabase Edge Function secrets. Run this before Reset Rathbones demo.
+            — re-running updates existing rows. <strong>Currently disabled</strong>: it would overwrite the
+            existing catalog content. Enable deliberately with <code>CATALOG_IMPORT_ENABLED=true</code> on Vercel.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">

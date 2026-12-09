@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { useAccount } from "@/contexts/AccountContext";
 import { useUser } from "@/contexts/UserContext";
 import { getMentorById, getMentorFor } from "@/data/rathbonesMentors";
@@ -228,36 +228,31 @@ export function useMy360Data(): My360Data & { refresh: () => void } {
         }
       }
 
-      // Persona code + role cohort
-      const { data: persona } = await supabase
-        .from("employee_persona_assignments")
-        .select("persona_code, role_progression_code")
-        .eq("account_id", accountId)
-        .eq("employee_id", employeeId)
-        .maybeSingle();
+      // Independent lookups run together (each sequential round trip to the data API costs latency):
+      // persona assignment, capability proficiency and active enrollment.
+      const [{ data: persona }, { data: prof }, { data: enroll }] = await Promise.all([
+        db
+          .from("employee_persona_assignments")
+          .select("persona_code, role_progression_code")
+          .eq("account_id", accountId)
+          .eq("employee_id", employeeId)
+          .maybeSingle(),
+        db
+          .from("employee_capability_proficiency")
+          .select("capability_code,current_level,source,confidence,validation_needed,short_rationale")
+          .eq("account_id", accountId)
+          .eq("employee_id", employeeId),
+        db
+          .from("cohort_enrollments")
+          .select("cohort_id")
+          .eq("account_id", accountId)
+          .eq("employee_id", employeeId)
+          .eq("status", "active")
+          .maybeSingle(),
+      ]);
 
       const personaCode = (persona as any)?.persona_code as string | undefined;
       const personaRoleProgression = (persona as any)?.role_progression_code as string | undefined;
-
-      // Look up persona's default role progression as a fallback
-      let personaDefaultRole: string | undefined;
-      if (personaCode) {
-        const { data: personaRow } = await supabase
-          .from("employee_personas")
-          .select("default_role_progression_code")
-          .eq("account_id", accountId)
-          .eq("code", personaCode)
-          .maybeSingle();
-        personaDefaultRole = (personaRow as any)?.default_role_progression_code ?? undefined;
-      }
-
-      // Capability proficiency
-      const { data: prof } = await supabase
-        .from("employee_capability_proficiency")
-        .select("capability_code,current_level,source,confidence,validation_needed,short_rationale")
-        .eq("account_id", accountId)
-        .eq("employee_id", employeeId);
-
       const eligible = !!prof && prof.length > 0;
 
       if (!eligible) {
@@ -273,48 +268,51 @@ export function useMy360Data(): My360Data & { refresh: () => void } {
         return;
       }
 
-      // Enrollment → cohort → modules + progress
-      const { data: enroll } = await supabase
-        .from("cohort_enrollments")
-        .select("cohort_id")
-        .eq("account_id", accountId)
-        .eq("employee_id", employeeId)
-        .eq("status", "active")
-        .maybeSingle();
-
       const cohortId = (enroll as any)?.cohort_id as string | undefined;
 
-      const cohortRes = cohortId
-        ? await supabase
-            .from("cohorts")
-            .select("id,cohort_code,cohort_title,role_cohort_code,start_date,due_date,common_assessment_date")
-            .eq("id", cohortId)
-            .maybeSingle()
-        : ({ data: null } as any);
+      // Persona's default role progression (fallback) and the cohort, together.
+      const [personaRowRes, cohortRes] = await Promise.all([
+        personaCode
+          ? db
+              .from("employee_personas")
+              .select("default_role_progression_code")
+              .eq("account_id", accountId)
+              .eq("code", personaCode)
+              .maybeSingle()
+          : Promise.resolve({ data: null } as any),
+        cohortId
+          ? db
+              .from("cohorts")
+              .select("id,cohort_code,cohort_title,role_cohort_code,start_date,due_date,common_assessment_date")
+              .eq("id", cohortId)
+              .maybeSingle()
+          : Promise.resolve({ data: null } as any),
+      ]);
+      const personaDefaultRole: string | undefined = (personaRowRes as any)?.data?.default_role_progression_code ?? undefined;
 
       const cohort = (cohortRes as any).data as CohortInfo | null;
       const roleCohortCode =
         cohort?.role_cohort_code ?? personaRoleProgression ?? personaDefaultRole ?? "assoc_im";
 
       const [reqRes, ccRes, pcpRes, rcrRes] = await Promise.all([
-        supabase
+        db
           .from("role_capability_requirements")
           .select("capability_code,required_level,criticality,source_module_codes")
           .eq("account_id", accountId)
           .eq("role_cohort_code", roleCohortCode),
-        supabase
+        db
           .from("competency_catalog")
           .select("competency_id,track_code,competency_name,display_order,supporting_skills")
           .eq("account_id", accountId)
           .order("display_order"),
         personaCode
-          ? supabase
+          ? db
               .from("persona_competency_profiles")
               .select("competency_id,current_level,confidence,validation_needed,short_rationale")
               .eq("account_id", accountId)
               .eq("persona_code", personaCode)
           : Promise.resolve({ data: [] } as any),
-        supabase
+        db
           .from("role_competency_requirements")
           .select("competency_id,required_level")
           .eq("account_id", accountId)
@@ -322,28 +320,28 @@ export function useMy360Data(): My360Data & { refresh: () => void } {
       ]);
 
       const [modulesRes, adaptRes, progressRes, mentorRes] = await Promise.all([
-        supabase
+        db
           .from("catalog_modules")
           .select("module_code,module_title,module_summary,progression_stage,display_order,difficulty_level")
           .eq("account_id", accountId)
           .eq("role_cohort_code", roleCohortCode)
           .order("display_order"),
         personaCode
-          ? supabase
+          ? db
               .from("persona_module_adaptations")
               .select("module_code,adaptation_type,reason,manager_note,visible_to_learner")
               .eq("account_id", accountId)
               .eq("persona_code", personaCode)
           : Promise.resolve({ data: [] } as any),
         cohortId
-          ? supabase
+          ? db
               .from("learner_progress")
               .select("module_code,chapter_code,status,is_locked,completed_at")
               .eq("account_id", accountId)
               .eq("employee_id", employeeId)
               .eq("cohort_id", cohortId)
           : Promise.resolve({ data: [] } as any),
-        supabase
+        db
           .from("mentor_assignments")
           .select("mentor_employee_id")
           .eq("account_id", accountId)
@@ -371,13 +369,13 @@ export function useMy360Data(): My360Data & { refresh: () => void } {
 
       const personaContent = personaCode
         ? await Promise.all([
-            supabase.from("persona_profile_basics").select("data").eq("account_id", accountId).eq("persona_code", personaCode).maybeSingle(),
-            supabase.from("persona_career_here").select("data").eq("account_id", accountId).eq("persona_code", personaCode).maybeSingle(),
-            supabase.from("persona_aspiration").select("data").eq("account_id", accountId).eq("persona_code", personaCode).maybeSingle(),
-            supabase.from("persona_succession_notes").select("data").eq("account_id", accountId).eq("persona_code", personaCode).maybeSingle(),
-            supabase.from("persona_manager_feedback").select("feedback_at,author_label,sentiment,body").eq("account_id", accountId).eq("persona_code", personaCode).order("display_order"),
-            supabase.from("persona_stretch_tasks").select("title,detail,status").eq("account_id", accountId).eq("persona_code", personaCode).order("display_order"),
-            supabase.from("persona_potential_roles").select("role_title,fit_percent,horizon_months,rationale").eq("account_id", accountId).eq("persona_code", personaCode).order("display_order"),
+            db.from("persona_profile_basics").select("data").eq("account_id", accountId).eq("persona_code", personaCode).maybeSingle(),
+            db.from("persona_career_here").select("data").eq("account_id", accountId).eq("persona_code", personaCode).maybeSingle(),
+            db.from("persona_aspiration").select("data").eq("account_id", accountId).eq("persona_code", personaCode).maybeSingle(),
+            db.from("persona_succession_notes").select("data").eq("account_id", accountId).eq("persona_code", personaCode).maybeSingle(),
+            db.from("persona_manager_feedback").select("feedback_at,author_label,sentiment,body").eq("account_id", accountId).eq("persona_code", personaCode).order("display_order"),
+            db.from("persona_stretch_tasks").select("title,detail,status").eq("account_id", accountId).eq("persona_code", personaCode).order("display_order"),
+            db.from("persona_potential_roles").select("role_title,fit_percent,horizon_months,rationale").eq("account_id", accountId).eq("persona_code", personaCode).order("display_order"),
           ])
         : null;
 

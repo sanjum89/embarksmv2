@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 
 export type EvidenceOutcome = "skip_remaining" | "reopen_for_refresh" | "pass_continue";
 
@@ -83,7 +83,7 @@ export async function applyEvidenceOutcome(args: {
   const { accountId, employeeId, cohortId, moduleCode, outcome } = args;
 
   // Resolve the track for this module
-  const { data: modRow } = await supabase
+  const { data: modRow } = await db
     .from("catalog_modules")
     .select("learning_track_code, role_cohort_code")
     .eq("account_id", accountId)
@@ -92,7 +92,7 @@ export async function applyEvidenceOutcome(args: {
 
   if (!modRow) return {};
 
-  const { data: trackModules } = await supabase
+  const { data: trackModules } = await db
     .from("catalog_modules")
     .select("module_code, module_title, display_order")
     .eq("account_id", accountId)
@@ -106,7 +106,7 @@ export async function applyEvidenceOutcome(args: {
   if (otherCodes.length === 0) return {};
 
   // Pull existing progress for those modules
-  const { data: existingProgress } = await supabase
+  const { data: existingProgress } = await db
     .from("learner_progress")
     .select("id, module_code, chapter_code, status, metadata")
     .eq("account_id", accountId)
@@ -126,7 +126,7 @@ export async function applyEvidenceOutcome(args: {
       .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))[0];
     if (!followOn) return { skippedModuleCodes: [] };
 
-    const { data: followChapters } = await supabase
+    const { data: followChapters } = await db
       .from("catalog_chapters")
       .select("module_code, chapter_code, display_order")
       .eq("account_id", accountId)
@@ -147,12 +147,12 @@ export async function applyEvidenceOutcome(args: {
         skip_reason: "evidence_demonstrated",
       };
       if (existing?.id) {
-        await supabase
+        await db
           .from("learner_progress")
           .update({ status: "skipped", completed_at: now, metadata: meta })
           .eq("id", existing.id);
       } else {
-        await supabase.from("learner_progress").insert([{
+        await db.from("learner_progress").insert([{
           account_id: accountId,
           employee_id: employeeId,
           cohort_id: cohortId,
@@ -171,7 +171,7 @@ export async function applyEvidenceOutcome(args: {
 
   if (outcome === "reopen_for_refresh") {
     // Find a completed module in same track (any whose every chapter is completed)
-    const { data: chapters } = await supabase
+    const { data: chapters } = await db
       .from("catalog_chapters")
       .select("module_code, chapter_code, display_order")
       .eq("account_id", accountId)
@@ -203,7 +203,7 @@ export async function applyEvidenceOutcome(args: {
       reopen_reason: "manager_refresher",
     };
     if (existing?.id) {
-      await supabase
+      await db
         .from("learner_progress")
         .update({ status: "not_started", completed_at: null, metadata: meta })
         .eq("id", existing.id);

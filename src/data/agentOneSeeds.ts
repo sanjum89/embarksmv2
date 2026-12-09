@@ -1,8 +1,8 @@
 /* ─── Agent One Demo Notification Seeder ─── */
 import type { NormalizedAccount } from "@/types/account-v2";
 import type { DemoScenarios } from "@/types/agentOneActions";
-import type { Json } from "@/integrations/supabase/types";
-import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/db/types";
+import { db } from "@/integrations/db/client";
 import { emitEvent } from "@/lib/agentOneEventEmitter";
 
 /* ────────────────────────────────────────────────
@@ -250,7 +250,7 @@ async function seedDemoPersonaCards(
       const groupingKey = `${accountId}:demo:${employeeId}:${card.category}`;
 
       // Idempotency: check if this exact card already exists
-      const { data: existing } = await supabase
+      const { data: existing } = await db
         .from("nudge_cards")
         .select("id")
         .eq("account_id", accountId)
@@ -259,7 +259,7 @@ async function seedDemoPersonaCards(
 
       if (existing && existing.length > 0) continue;
 
-      await supabase.from("nudge_cards").insert([{
+      await db.from("nudge_cards").insert([{
         account_id: accountId,
         target_user_id: employeeId,
         audience_type: card.audience_type,
@@ -291,7 +291,7 @@ async function seedGenericBootstrap(
   account: NormalizedAccount
 ): Promise<void> {
   const bootstrapCardExists = async (groupingKey: string): Promise<boolean> => {
-    const { data } = await supabase
+    const { data } = await db
       .from("nudge_cards")
       .select("id")
       .eq("account_id", accountId)
@@ -328,7 +328,7 @@ async function seedGenericBootstrap(
     const reflectionsKey = `${accountId}:bootstrap:manager:reflections:${mgr.id}`;
     if (!(await bootstrapCardExists(reflectionsKey))) {
       const reflectionCount = Math.min(directReportIds.length, 5);
-      await supabase.from("nudge_cards").insert({
+      await db.from("nudge_cards").insert({
         account_id: accountId,
         target_user_id: mgr.id,
         audience_type: "manager",
@@ -349,7 +349,7 @@ async function seedGenericBootstrap(
 
     const actionsKey = `${accountId}:bootstrap:manager:actions:${mgr.id}`;
     if (!(await bootstrapCardExists(actionsKey))) {
-      await supabase.from("nudge_cards").insert({
+      await db.from("nudge_cards").insert({
         account_id: accountId,
         target_user_id: mgr.id,
         audience_type: "manager",
@@ -395,7 +395,7 @@ async function seedGenericBootstrap(
 
       const reflectionKey = `${accountId}:bootstrap:learner:reflection:${learner.id}`;
       if (!(await bootstrapCardExists(reflectionKey))) {
-        await supabase.from("nudge_cards").insert({
+        await db.from("nudge_cards").insert({
           account_id: accountId,
           target_user_id: learner.id,
           audience_type: "learner",
@@ -435,7 +435,7 @@ export async function seedDemoNotifications(
   }
 
   // Check for existing event-generated nudge_cards
-  const { data: existingCards } = await supabase
+  const { data: existingCards } = await db
     .from("nudge_cards")
     .select("id")
     .eq("account_id", accountId)
@@ -450,7 +450,7 @@ export async function seedDemoNotifications(
   }
 
   // Check for stale pending events
-  const { data: pendingEvents } = await supabase
+  const { data: pendingEvents } = await db
     .from("agent_one_events")
     .select("id")
     .eq("account_id", accountId)
@@ -459,7 +459,7 @@ export async function seedDemoNotifications(
 
   if (pendingEvents && pendingEvents.length > 0) {
     console.log("[AgentOne Seed] Clearing stale pending events for re-seed");
-    await supabase
+    await db
       .from("agent_one_events")
       .delete()
       .eq("account_id", accountId)
@@ -467,7 +467,7 @@ export async function seedDemoNotifications(
   }
 
   // Check for already-processed events
-  const { data: processedEvents } = await supabase
+  const { data: processedEvents } = await db
     .from("agent_one_events")
     .select("id")
     .eq("account_id", accountId)

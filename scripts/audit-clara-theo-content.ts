@@ -6,10 +6,8 @@
  * Output: /mnt/documents/sophie-theo-clara-content-audit.md
  */
 import { writeFileSync, mkdirSync } from "node:fs";
-import { createClient } from "@supabase/supabase-js";
+import { createServerDb } from "../server/db/server.js";
 
-const SUPABASE_URL = process.env.SUPABASE_URL!;
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const ACCOUNT_ID = "6c49ca7c-fecb-4b34-a690-7e4e28bb2194"; // Rathbones
 const PERSONAS: { employeeId: string; label: string }[] = [
   { employeeId: "rb-l1", label: "Sophie Linden (early · outside FS — canonical baseline)" },
@@ -18,7 +16,8 @@ const PERSONAS: { employeeId: string; label: string }[] = [
 ];
 const PLACEHOLDERS = [/\blorem\b/i, /\bTBD\b/, /\bTODO\b/, /\bsample text\b/i, /\bplaceholder\b/i];
 
-const sb = createClient(SUPABASE_URL, SERVICE_KEY);
+// Reads the Redis store (KV_REST_API_URL/TOKEN) or, locally, .data/embarksmv2-store.json.
+const sb = createServerDb();
 
 interface Finding {
   module: string;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 
 export interface EvidenceBriefSection {
   heading: string;
@@ -35,7 +35,7 @@ interface State {
   error: string | null;
 }
 
-const FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/embarksmv2-generate-evidence-brief`;
+const FN_URL = "/api/fn/embarksmv2-generate-evidence-brief";
 
 export function useEvidenceBrief(args: Args | null) {
   const [state, setState] = useState<State>({ brief: null, isLoading: false, error: null });
@@ -45,8 +45,6 @@ export function useEvidenceBrief(args: Args | null) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
       },
       body: JSON.stringify({
         moduleCode: a.moduleCode,
@@ -65,7 +63,7 @@ export function useEvidenceBrief(args: Args | null) {
 
   const persist = useCallback(async (a: Args, brief: EvidenceBrief) => {
     if (!a.firstChapterCode) return;
-    const { data: existing } = await supabase
+    const { data: existing } = await db
       .from("learner_progress")
       .select("id, metadata, started_at, status")
       .eq("account_id", a.accountId)
@@ -76,9 +74,9 @@ export function useEvidenceBrief(args: Args | null) {
       .maybeSingle();
     const meta: any = { ...(existing?.metadata as Record<string, unknown> | null ?? {}), evidence_brief: brief };
     if (existing?.id) {
-      await supabase.from("learner_progress").update({ metadata: meta }).eq("id", existing.id);
+      await db.from("learner_progress").update({ metadata: meta }).eq("id", existing.id);
     } else {
-      await supabase.from("learner_progress").insert([{
+      await db.from("learner_progress").insert([{
         account_id: a.accountId,
         employee_id: a.employeeId,
         cohort_id: a.cohortId,
@@ -95,7 +93,7 @@ export function useEvidenceBrief(args: Args | null) {
     try {
       // Look for cached brief
       if (!forceRegenerate && a.firstChapterCode) {
-        const { data } = await supabase
+        const { data } = await db
           .from("learner_progress")
           .select("metadata")
           .eq("account_id", a.accountId)

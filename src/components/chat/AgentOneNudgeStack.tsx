@@ -13,7 +13,7 @@ import {
   TrendingUp,
   Bell,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { useAccount } from "@/contexts/AccountContext";
 import { useUser } from "@/contexts/UserContext";
 import { cn } from "@/lib/utils";
@@ -60,7 +60,7 @@ export function AgentOneNudgeStack({ onAgentClick, onChatAction }: AgentOneNudge
     if (!activeAccount?.id) return;
     const userId = user?.id || "RAT-E001";
 
-    supabase
+    db
       .from("nudge_cards")
       .select("*")
       .eq("account_id", activeAccount.id)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { useAccount } from "@/contexts/AccountContext";
 import {
   COHORT_MODULES_FALLBACK,
@@ -65,17 +65,17 @@ export function useManagerCohortData(cohortId: string | null): ManagerCohortData
       setData((d) => ({ ...d, loading: true }));
 
       const [cohortRes, modsRes, enrollRes] = await Promise.all([
-        supabase
+        db
           .from("cohorts")
           .select("id,cohort_code,cohort_title,role_cohort_code,start_date,due_date")
           .eq("id", cohortId)
           .maybeSingle(),
-        supabase
+        db
           .from("catalog_modules")
           .select("module_code,module_title,progression_stage,display_order,role_cohort_code")
           .eq("account_id", accountId)
           .order("display_order"),
-        supabase
+        db
           .from("cohort_enrollments")
           .select("employee_id")
           .eq("account_id", accountId)
@@ -116,7 +116,7 @@ export function useManagerCohortData(cohortId: string | null): ManagerCohortData
       // fall back to the hand-authored demo overlay for personas with no rows.
       // Pre-fetch chapter counts per module so we know what "completed module"
       // means at this point in time.
-      const chsRes = await supabase
+      const chsRes = await db
         .from("catalog_chapters")
         .select("module_code")
         .eq("account_id", accountId);
@@ -175,7 +175,7 @@ export function useAccountCohorts(): { loading: boolean; cohorts: CohortBasic[] 
       return;
     }
     (async () => {
-      const { data } = await supabase
+      const { data } = await db
         .from("cohorts")
         .select("id,cohort_code,cohort_title,role_cohort_code,start_date,due_date,is_legacy_skill_target_wrapper,status")
         .eq("account_id", accountId);

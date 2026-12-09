@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { Copy, Check, ArrowUpRight, ShieldAlert, TrendingUp, MessageCircle } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { useAccount } from "@/contexts/AccountContext";
 import { useUser } from "@/contexts/UserContext";
 import { useAgentOne } from "@/contexts/AgentOneContext";
@@ -54,7 +54,7 @@ export function GrowthPathTab({ buckets, proficiency, hris, employeeName, onRefr
   async function markValidated(capabilityCode: string) {
     const accountId = (activeAccount as any)?.id;
     if (!accountId) return;
-    const { error } = await supabase
+    const { error } = await db
       .from("employee_capability_proficiency")
       .update({ validation_needed: false })
       .eq("account_id", accountId)

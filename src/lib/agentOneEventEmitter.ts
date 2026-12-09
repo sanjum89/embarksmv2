@@ -2,7 +2,7 @@
 import type { NormalizedAccount } from "@/types/account-v2";
 import type { AgentOneEvent, EventType, ActionCategory } from "@/types/agentOneActions";
 import { EVENT_CATEGORY_MAP } from "@/types/agentOneActions";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { generateNotifications } from "@/lib/agentOneTriggers";
 
 /**
@@ -13,7 +13,7 @@ export async function emitEvent(
   account: NormalizedAccount
 ): Promise<string | null> {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from("agent_one_events")
       .insert({
         account_id: event.account_id,
@@ -122,7 +122,7 @@ export async function emitMentorAssignment(
   reason?: string,
   focusAreas?: string[]
 ): Promise<string | null> {
-  const { error: maError } = await supabase
+  const { error: maError } = await db
     .from("mentor_assignments")
     .insert({
       account_id: accountId,

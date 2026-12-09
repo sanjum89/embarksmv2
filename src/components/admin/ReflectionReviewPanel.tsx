@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import type { NormalizedAccount } from "@/types/account-v2";
 import { CheckCircle, XCircle, Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,7 @@ export default function ReflectionReviewPanel({ accountId, employeeId, account }
 
   const loadReflections = async () => {
     setLoading(true);
-    const { data } = await supabase
+    const { data } = await db
       .from("reflections" as any)
       .select("*")
       .eq("account_id", accountId)
@@ -49,7 +49,7 @@ export default function ReflectionReviewPanel({ accountId, employeeId, account }
   };
 
   const handleApprove = async (id: string) => {
-    await supabase
+    await db
       .from("reflections" as any)
       .update({
         status: "approved",
@@ -63,7 +63,7 @@ export default function ReflectionReviewPanel({ accountId, employeeId, account }
   };
 
   const handleReject = async (id: string) => {
-    await supabase
+    await db
       .from("reflections" as any)
       .update({
         status: "rejected",

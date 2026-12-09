@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -38,7 +38,7 @@ export function MicroLearningCard({ microLearningId, onCompleted, onContinue }: 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    supabase
+    db
       .from("micro_learnings")
       .select(
         "id, kind, status, topic_tag, failed_question, learner_answer, correct_answer, why_wrong, teaching_content_outline, practical_activity",
@@ -59,7 +59,7 @@ export function MicroLearningCard({ microLearningId, onCompleted, onContinue }: 
   const markComplete = async () => {
     setSaving(true);
     try {
-      await supabase
+      await db
         .from("micro_learnings")
         .update({ status: "completed", completed_at: new Date().toISOString() })
         .eq("id", microLearningId);

@@ -26,3 +26,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.vercel
+.env*
+
+# Local data: dev store, schema dumps and Supabase backups (never commit)
+.data/
+
+# Supabase CLI link state (local only)
+supabase/.temp/

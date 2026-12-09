@@ -15,7 +15,7 @@ export type PodcastScript = PodcastLine[];
  * Static audio URLs for pre-generated podcast episodes.
  * These modules load instantly with zero API calls.
  */
-const STORAGE_BASE = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/podcast-audio`;
+const STORAGE_BASE = "/api/storage/podcast-audio";
 const HERITAGE_MP3 = `${STORAGE_BASE}/m-rb-intro-heritage.mp3`;
 const PINNACLE_HERITAGE_MP3 = `${STORAGE_BASE}/pinnacle-heritage.mp3`;
 

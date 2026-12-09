@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 
 export interface ChapterSection {
   section_code: string;
@@ -74,7 +74,7 @@ export function useCatalogChapter(
 
     (async () => {
       try {
-        const { data, error } = await supabase
+        const { data, error } = await db
           .from("catalog_chapters")
           .select(
             "chapter_code, module_code, chapter_title, content_type, estimated_time_minutes, learning_objective, chapter_summary, realistic_content_outline, practical_activity, reflection_prompt, chapter_long_form_content, content_sections, diagnostic_questions, condensed_by_persona"
@@ -122,7 +122,7 @@ export function useCatalogChapter(
         // On-demand: fetch a persona-condensed rewrite via edge function if not cached.
         if (!cachedCondensed && personaCode && fetchCondensed) {
           try {
-            const { data: condensedData, error: condensedErr } = await supabase.functions.invoke(
+            const { data: condensedData, error: condensedErr } = await db.functions.invoke(
               "embarksmv2-condense-chapter",
               { body: { accountId, chapterCode, personaCode } },
             );

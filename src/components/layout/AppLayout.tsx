@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { AppSidebar } from "./AppSidebar";
-import { LoginPage } from "./LoginPage";
 import { AIChatWrapper } from "@/components/chat/AIChatWrapper";
 import { useSidebarState } from "@/contexts/SidebarContext";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -24,7 +23,7 @@ export function AppLayout() {
   const { styleTheme, setStyleTheme, setSuperLight } = useTheme();
   const { signedInUserIds, loginUser, availableUsers } = useUser();
   const { switching, activeAccountId, loading: accountsLoading } = useAccount();
-  const { authUser, authLoading } = useAuth();
+  const { authUser, authLoading, authError, retry } = useAuth();
   const location = useLocation();
   const isTraditional = styleTheme === "traditional";
 
@@ -65,9 +64,20 @@ export function AppLayout() {
     );
   }
 
-  // Not authenticated — show the email/password login form
+  // Site access is enforced server-side (/login + middleware). If the data session could not be
+  // started, offer a retry rather than a second login form.
   if (!authUser) {
-    return <LoginPage />;
+    return (
+      <div className="h-screen flex flex-col items-center justify-center gap-4 bg-background text-center px-6">
+        <p className="text-sm text-muted-foreground">{authError ?? "Connecting to your workspace…"}</p>
+        {authError && (
+          <div className="flex gap-3">
+            <button className="rounded-md border border-border px-4 py-2 text-sm font-medium" onClick={retry}>Try again</button>
+            <a className="rounded-md px-4 py-2 text-sm text-muted-foreground underline" href="/logout">Sign out</a>
+          </div>
+        )}
+      </div>
+    );
   }
 
   // Authenticated but persona not yet selected — spinner while useEffect above resolves

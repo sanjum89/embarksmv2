@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useAccount } from "@/contexts/AccountContext";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { COLOR_PRESETS, deriveFromCustomColors, resolvePresetKey, resolvePresetKeyByColors } from "@/hooks/useBrandColors";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -143,21 +143,21 @@ export function BrandingPanel({ trigger }: BrandingPanelProps) {
       // Delete any existing files for this variant first
       const suffix = variant === "superlight" ? "-superlight" : "";
       const prefix = `${activeAccount.id}/logo${suffix}`;
-      const { data: existingFiles } = await supabase.storage.from("logos").list(activeAccount.id);
+      const { data: existingFiles } = await db.storage.from("logos").list(activeAccount.id);
       if (existingFiles) {
         const toDelete = existingFiles
           .filter((f) => f.name.startsWith(`logo${suffix}.`))
           .map((f) => `${activeAccount.id}/${f.name}`);
         if (toDelete.length > 0) {
-          await supabase.storage.from("logos").remove(toDelete);
+          await db.storage.from("logos").remove(toDelete);
         }
       }
 
       const ext = file.name.split(".").pop();
       const path = `${prefix}.${ext}`;
-      const { error: uploadError } = await supabase.storage.from("logos").upload(path, file, { upsert: true });
+      const { error: uploadError } = await db.storage.from("logos").upload(path, file, { upsert: true });
       if (uploadError) throw uploadError;
-      const { data: urlData } = supabase.storage.from("logos").getPublicUrl(path);
+      const { data: urlData } = db.storage.from("logos").getPublicUrl(path);
       // Append cache-buster to avoid stale cached URLs
       const freshUrl = `${urlData.publicUrl}?t=${Date.now()}`;
       const field = variant === "main" ? "logo" : "logo_superlight";
@@ -327,20 +327,20 @@ function BrandingInner() {
     try {
       const suffix = variant === "superlight" ? "-superlight" : "";
       const prefix = `${activeAccount.id}/logo${suffix}`;
-      const { data: existingFiles } = await supabase.storage.from("logos").list(activeAccount.id);
+      const { data: existingFiles } = await db.storage.from("logos").list(activeAccount.id);
       if (existingFiles) {
         const toDelete = existingFiles
           .filter((f) => f.name.startsWith(`logo${suffix}.`))
           .map((f) => `${activeAccount.id}/${f.name}`);
         if (toDelete.length > 0) {
-          await supabase.storage.from("logos").remove(toDelete);
+          await db.storage.from("logos").remove(toDelete);
         }
       }
       const ext = file.name.split(".").pop();
       const path = `${prefix}.${ext}`;
-      const { error: uploadError } = await supabase.storage.from("logos").upload(path, file, { upsert: true });
+      const { error: uploadError } = await db.storage.from("logos").upload(path, file, { upsert: true });
       if (uploadError) throw uploadError;
-      const { data: urlData } = supabase.storage.from("logos").getPublicUrl(path);
+      const { data: urlData } = db.storage.from("logos").getPublicUrl(path);
       const freshUrl = `${urlData.publicUrl}?t=${Date.now()}`;
       const field = variant === "main" ? "logo" : "logo_superlight";
       await updateAccount(activeAccount.id, { [field]: freshUrl });

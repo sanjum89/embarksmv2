@@ -5,7 +5,7 @@ import { useWorkforceGroups } from "@/contexts/WorkforceGroupContext";
 import { useRathbonesPersonaOverlays } from "@/hooks/useRathbonesPersonaOverlays";
 import { useManagerActions } from "@/store/useManagerActions";
 import { learnerSeedsFor } from "@/data/learnerActionSeeds";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import type { ActionFeedItem, ActionPriority, CategoryFilter } from "@/lib/actionCentre/itemKinds";
 import { matchesFilter, PRIORITY_RANK } from "@/lib/actionCentre/itemKinds";
 import type { ActionItem } from "@/data/managerDemoOverlay";
@@ -76,7 +76,7 @@ export function useActionCentreFeed(): ActionCentreFeed {
         setMicroItems([]);
         return;
       }
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("micro_learnings")
         .select("id, failed_question, why_wrong, topic_tag, module_code, status, created_at")
         .eq("account_id", normalizedAccount.id)

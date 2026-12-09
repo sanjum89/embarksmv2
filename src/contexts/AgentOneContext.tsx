@@ -1,7 +1,7 @@
 /* AgentOneContext — unified assistant state */
 import { createContext, useContext, useState, useRef, useEffect, useCallback, useMemo, ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { useUser } from "@/contexts/UserContext";
 import { useAccount } from "@/contexts/AccountContext";
 import { useSkillTargets } from "@/contexts/SkillTargetsContext";
@@ -27,7 +27,7 @@ for (const member of investmentManagerCohort.members) {
   );
 }
 
-const SUPER_AGENT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/embarksmv2-super-agent-chat`;
+const SUPER_AGENT_URL = "/api/fn/embarksmv2-super-agent-chat";
 
 interface ChatMessage {
   role: "user" | "assistant" | "system";
@@ -389,7 +389,7 @@ export function AgentOneProvider({ children }: { children: ReactNode }) {
 
   const loadConversation = async () => {
     if (!accountId) return;
-    const { data } = await supabase
+    const { data } = await db
       .from("super_agent_conversations" as any)
       .select("*")
       .eq("account_id", accountId)
@@ -523,7 +523,7 @@ export function AgentOneProvider({ children }: { children: ReactNode }) {
     const stageToSave = newStage || stageRef.current;
     const cleanMsgs = msgs.map((m) => m.role === "assistant" ? { ...m, content: parseSuggestions(m.content).clean } : m);
 
-    const { data: existing } = await supabase
+    const { data: existing } = await db
       .from("super_agent_conversations" as any)
       .select("id")
       .eq("account_id", accountId)
@@ -531,12 +531,12 @@ export function AgentOneProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
 
     if (existing) {
-      await supabase
+      await db
         .from("super_agent_conversations" as any)
         .update({ messages: cleanMsgs as any, onboarding_stage: stageToSave, updated_at: new Date().toISOString() } as any)
         .eq("id", (existing as any).id);
     } else {
-      await supabase
+      await db
         .from("super_agent_conversations" as any)
         .insert({ account_id: accountId, user_id: user.id, messages: cleanMsgs as any, onboarding_stage: stageToSave } as any);
     }
@@ -551,7 +551,6 @@ export function AgentOneProvider({ children }: { children: ReactNode }) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
         body: JSON.stringify({
           messages: allMessages.filter((m) => m.role !== "system"),
@@ -671,7 +670,7 @@ export function AgentOneProvider({ children }: { children: ReactNode }) {
       if (reflectionSubmit && reflectionContext && accountId) {
         try {
           const conversationMsgs = messagesRef.current.map(m => ({ role: m.role, content: m.content }));
-          await supabase.from("reflections" as any).insert({
+          await db.from("reflections" as any).insert({
             account_id: accountId,
             employee_id: user.id,
             manager_id: reflectionContext.managerName || "system",
@@ -937,7 +936,7 @@ export function AgentOneProvider({ children }: { children: ReactNode }) {
     if (!accountId) return;
     // Store pending prompt so auto-welcome is skipped
     pendingCtaPromptRef.current = pendingPrompt || null;
-    await supabase
+    await db
       .from("super_agent_conversations")
       .delete()
       .eq("account_id", accountId)

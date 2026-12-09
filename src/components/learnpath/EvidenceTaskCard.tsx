@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { useEvidenceTask } from "@/hooks/useEvidenceTask";
 import { useCatalogChaptersForModule } from "@/hooks/useCatalogChaptersForModule";
 import { useEvidenceBrief } from "@/hooks/useEvidenceBrief";
@@ -147,7 +147,7 @@ export function EvidenceTaskCard({
 
       // Persist the chapter completions + submission + assessment
       for (const [i, chapterCode] of chapterCodes.entries()) {
-        const { data: existing } = await supabase
+        const { data: existing } = await db
           .from("learner_progress")
           .select("id, started_at, metadata")
           .eq("account_id", accountId)
@@ -163,7 +163,7 @@ export function EvidenceTaskCard({
             ? { ...baseMeta, evidence_submission: submission, evidence_assessment: finalAssessment }
             : baseMeta;
         if (existing?.id) {
-          await supabase
+          await db
             .from("learner_progress")
             .update({
               status: "completed",
@@ -173,7 +173,7 @@ export function EvidenceTaskCard({
             })
             .eq("id", existing.id);
         } else {
-          await supabase.from("learner_progress").insert([{
+          await db.from("learner_progress").insert([{
             account_id: accountId,
             employee_id: employeeId,
             cohort_id: cohortId,

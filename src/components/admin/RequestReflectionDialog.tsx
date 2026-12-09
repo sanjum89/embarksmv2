@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { emitEvent } from "@/lib/agentOneEventEmitter";
 import type { NormalizedAccount } from "@/types/account-v2";
 import { Loader2, Sparkles, X, Plus, MessageSquare, Send, Eye } from "lucide-react";
@@ -39,7 +39,7 @@ export default function RequestReflectionDialog({ open, onOpenChange, accountId,
       const firstName = employeeNames[0] || "the employee";
       const role = targetEmployeeIds[0] ? account.employeesById[targetEmployeeIds[0]]?.title || "" : "";
       
-      const { data, error } = await supabase.functions.invoke("embarksmv2-reflection-questions", {
+      const { data, error } = await db.functions.invoke("embarksmv2-reflection-questions", {
         body: {
           employeeName: firstName,
           employeeRole: role,
@@ -84,7 +84,7 @@ export default function RequestReflectionDialog({ open, onOpenChange, accountId,
     setSubmitting(true);
     try {
       // Create reflection_request
-      await supabase.from("reflection_requests" as any).insert({
+      await db.from("reflection_requests" as any).insert({
         account_id: accountId,
         manager_employee_id: managerEmployeeId,
         target_employee_ids: targetEmployeeIds,

@@ -7,7 +7,7 @@ import type {
   AudienceType,
 } from "@/types/agentOneActions";
 import { EVENT_CATEGORY_MAP, CATEGORY_COLOR_MAP } from "@/types/agentOneActions";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 
 /**
  * Resolve the manager user ID for a given employee ID using the hierarchy map.
@@ -423,7 +423,7 @@ export async function generateNotifications(
   if (outputs.length === 0) {
     // Mark event processed even with no outputs (no recipients matched)
     if (event.id) {
-      await supabase
+      await db
         .from("agent_one_events")
         .update({ status: "processed", updated_at: new Date().toISOString() } as any)
         .eq("id", event.id);
@@ -435,7 +435,7 @@ export async function generateNotifications(
 
   // Dedup: check if notifications with this source_event_id already exist
   if (eventId) {
-    const { data: existing } = await supabase
+    const { data: existing } = await db
       .from("nudge_cards")
       .select("id")
       .eq("source_event_id", eventId)
@@ -471,7 +471,7 @@ export async function generateNotifications(
   console.log(`[AgentOne] Inserting ${rows.length} nudge_card(s) for event "${event.event_type}"`, rows.map(r => ({ title: r.title, target: r.target_user_id })));
 
   try {
-    const { error: insertError } = await supabase
+    const { error: insertError } = await db
       .from("nudge_cards")
       .insert(rows as any[]);
 
@@ -488,7 +488,7 @@ export async function generateNotifications(
 
   // Mark event as processed
   if (eventId) {
-    await supabase
+    await db
       .from("agent_one_events")
       .update({ status: "processed", updated_at: new Date().toISOString() } as any)
       .eq("id", eventId);

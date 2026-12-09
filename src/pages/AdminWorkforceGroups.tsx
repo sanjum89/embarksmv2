@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { useUser } from "@/contexts/UserContext";
 import { useAccount } from "@/contexts/AccountContext";
 import { useWorkforceGroups, type WorkforceGroup, type WorkforceGroupKind, type WorkforceGroupLinkType } from "@/contexts/WorkforceGroupContext";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { toast } from "@/hooks/use-toast";
 
 const KIND_OPTIONS: { value: WorkforceGroupKind; label: string }[] = [
@@ -52,7 +52,7 @@ export default function AdminWorkforceGroups() {
     if (!activeAccountId) return;
     setBusy(true);
     const name = "New group";
-    const { data, error } = await supabase.from("workforce_groups").insert({
+    const { data, error } = await db.from("workforce_groups").insert({
       account_id: activeAccountId,
       parent_id: parentId,
       name,
@@ -72,7 +72,7 @@ export default function AdminWorkforceGroups() {
   const deleteGroup = async (id: string) => {
     if (!confirm("Delete this group and all subgroups?")) return;
     setBusy(true);
-    const { error } = await supabase.from("workforce_groups").delete().eq("id", id);
+    const { error } = await db.from("workforce_groups").delete().eq("id", id);
     setBusy(false);
     if (error) { toast({ title: "Couldn't delete", description: error.message, variant: "destructive" }); return; }
     if (selectedId === id) setSelectedId(null);
@@ -80,7 +80,7 @@ export default function AdminWorkforceGroups() {
   };
 
   const updateGroup = async (id: string, patch: Partial<WorkforceGroup>) => {
-    const { error } = await supabase.from("workforce_groups").update(patch as any).eq("id", id);
+    const { error } = await db.from("workforce_groups").update(patch as any).eq("id", id);
     if (error) { toast({ title: "Save failed", description: error.message, variant: "destructive" }); return; }
     await wg.refresh();
   };
@@ -199,16 +199,16 @@ function GroupEditor({ group, onUpdate, onAddChild, onDelete }: {
   const toggleMember = async (employeeId: string) => {
     if (!normalizedAccount) return;
     if (memberSet.has(employeeId)) {
-      await supabase.from("workforce_group_members").delete().eq("group_id", group.id).eq("employee_id", employeeId);
+      await db.from("workforce_group_members").delete().eq("group_id", group.id).eq("employee_id", employeeId);
     } else {
-      await supabase.from("workforce_group_members").insert({ account_id: normalizedAccount.id, group_id: group.id, employee_id: employeeId } as any);
+      await db.from("workforce_group_members").insert({ account_id: normalizedAccount.id, group_id: group.id, employee_id: employeeId } as any);
     }
     await wg.refresh();
   };
 
   const addLink = async (entity_type: WorkforceGroupLinkType, entity_id: string, label?: string) => {
     if (!normalizedAccount || !entity_id) return;
-    const { error } = await supabase.from("workforce_group_links").insert({
+    const { error } = await db.from("workforce_group_links").insert({
       account_id: normalizedAccount.id, group_id: group.id, entity_type, entity_id, metadata: label ? { label } : {},
     } as any);
     if (error) toast({ title: "Couldn't add link", description: error.message, variant: "destructive" });
@@ -216,7 +216,7 @@ function GroupEditor({ group, onUpdate, onAddChild, onDelete }: {
   };
 
   const removeLink = async (id: string) => {
-    await supabase.from("workforce_group_links").delete().eq("id", id);
+    await db.from("workforce_group_links").delete().eq("id", id);
     await wg.refresh();
   };
 

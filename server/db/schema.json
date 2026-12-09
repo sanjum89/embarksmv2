@@ -1,0 +1,4720 @@
+{
+ "schema": "embarksmv2",
+ "tables": {
+  "accounts": {
+   "name": "accounts",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "name": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "logo": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "accent_color": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "use_case_context": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "is_default": {
+     "type": "boolean",
+     "nullable": true,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "data": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "logo_superlight": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "workforce_groups_enabled": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [],
+   "updatedAt": false
+  },
+  "super_agent_conversations": {
+   "name": "super_agent_conversations",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "user_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "messages": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "onboarding_stage": {
+     "type": "text",
+     "nullable": true,
+     "default": {
+      "kind": "value",
+      "value": "welcome"
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": true,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "user_id"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "col": "account_id",
+     "table": "accounts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": false
+  },
+  "nudge_cards": {
+   "name": "nudge_cards",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "target_user_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "created_by": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "system"
+     }
+    },
+    "type": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "title": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "subtitle": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": ""
+     }
+    },
+    "color_theme": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "blue"
+     }
+    },
+    "cta_label": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "View"
+     }
+    },
+    "cta_action": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "priority": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "medium"
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": true,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "viewed": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "audience_type": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "shared"
+     }
+    },
+    "source_event_id": {
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    "category": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "grouping_key": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "recipient_employee_id": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "name": "nudge_cards_grouping_key_unique",
+     "cols": [
+      "grouping_key"
+     ],
+     "where": [
+      {
+       "col": "grouping_key",
+       "isNull": false
+      }
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "col": "account_id",
+     "table": "accounts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": false
+  },
+  "agent_one_events": {
+   "name": "agent_one_events",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "event_type": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "category": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "source_user_id": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "source_employee_id": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "target_user_id": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "target_employee_id": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "related_employee_ids": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "related_skill_target_id": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "related_role_play_id": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "related_assessment_id": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "related_mentor_employee_id": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "status": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "pending"
+     }
+    },
+    "payload": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [
+    {
+     "col": "account_id",
+     "table": "accounts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": false
+  },
+  "mentor_assignments": {
+   "name": "mentor_assignments",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "mentor_employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "mentee_employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "assigned_by_user_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "reason": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "focus_areas": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "status": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "active"
+     }
+    },
+    "start_date": {
+     "type": "date",
+     "nullable": true,
+     "default": null
+    },
+    "notes": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "name": "mentor_assignments_account_mentee_unique",
+     "cols": [
+      "account_id",
+      "mentee_employee_id"
+     ],
+     "where": null
+    }
+   ],
+   "fks": [
+    {
+     "col": "account_id",
+     "table": "accounts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": false
+  },
+  "reflections": {
+   "name": "reflections",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "manager_id": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "system"
+     }
+    },
+    "trigger_type": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "system_bootstrap"
+     }
+    },
+    "topic": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": ""
+     }
+    },
+    "questions": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "additional_notes": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "summary": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "raw_conversation": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "status": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "pending"
+     }
+    },
+    "manager_feedback": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "skills_extracted": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "submitted_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    "reviewed_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [
+    {
+     "col": "account_id",
+     "table": "accounts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": false
+  },
+  "reflection_requests": {
+   "name": "reflection_requests",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "manager_employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "target_employee_ids": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "topic": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "general_progress"
+     }
+    },
+    "custom_message": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "questions": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "status": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "pending"
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [
+    {
+     "col": "account_id",
+     "table": "accounts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": false
+  },
+  "domains": {
+   "name": "domains",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "name": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "description": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "is_active": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": true
+     }
+    },
+    "display_order": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "role_progressions": {
+   "name": "role_progressions",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "domain_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "name": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "level_order": {
+     "type": "int",
+     "nullable": false,
+     "default": null
+    },
+    "description": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "progression_stage": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "domain_code",
+      "code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "employee_personas": {
+   "name": "employee_personas",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "name": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "description": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "default_role_progression_code": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "learning_tracks": {
+   "name": "learning_tracks",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "name": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "description": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "display_order": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "catalog_modules": {
+   "name": "catalog_modules",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "module_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "module_title": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "domain_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "role_cohort_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "learning_track_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "progression_stage": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "module_summary": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "target_capabilities": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "estimated_effort_hours": {
+     "type": "number",
+     "nullable": true,
+     "default": null
+    },
+    "difficulty_level": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "foundation"
+     }
+    },
+    "prerequisite_module_codes": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "is_core_required": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": true
+     }
+    },
+    "is_stretch_module": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "stretch_target_role_cohort": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "recommended_delivery_mode": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "digital"
+     }
+    },
+    "remediation_recommendation": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "stretch_recommendation": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "nudge_trigger_tags": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "stretch_unlock_conditions": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "risk_flags_if_not_completed": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "manager_conversation_prompt": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "display_order": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "is_shell": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "module_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "catalog_chapters": {
+   "name": "catalog_chapters",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "module_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "chapter_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "chapter_title": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "chapter_summary": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "learning_objective": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "content_type": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "reading"
+     }
+    },
+    "estimated_time_minutes": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 25
+     }
+    },
+    "difficulty_level": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "foundation"
+     }
+    },
+    "delivery_mode": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "digital"
+     }
+    },
+    "realistic_content_outline": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "practical_activity": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "reflection_prompt": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "related_capabilities": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "topic_tags": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "complexity": {
+     "type": "number",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 1
+     }
+    },
+    "display_order": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "chapter_long_form_content": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "content_sections": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "diagnostic_questions": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "condensed_by_persona": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "chapter_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "catalog_assessment_blueprints": {
+   "name": "catalog_assessment_blueprints",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "blueprint_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "module_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "chapter_code": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "scope": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "module_post"
+     }
+    },
+    "assessment_type": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "assessment_title": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "assessment_summary": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "pass_criteria": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "distinction_criteria": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "passing_score": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 80
+     }
+    },
+    "scoring_dimensions": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "realistic_synthetic_prompt_or_scenario": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "remediation_if_failed": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "evidence_generated": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "topic_outline": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "display_order": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "blueprint_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "catalog_evidence_tasks": {
+   "name": "catalog_evidence_tasks",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "evidence_task_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "module_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "evidence_title": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "evidence_description": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "evidence_type": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "required_for_gate": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "reviewer_role": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "manager"
+     }
+    },
+    "submission_format": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "written"
+     }
+    },
+    "quality_indicators": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "example_synthetic_evidence_summary": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "display_order": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "evidence_task_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "catalog_readiness_gates": {
+   "name": "catalog_readiness_gates",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "gate_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "gate_title": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "applies_to_role_cohort": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "target_next_role_or_stretch_level": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "behavioural_indicators": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "business_impact_indicators": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "manager_signoff_required": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": true
+     }
+    },
+    "assessor_signoff_required": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "readiness_outcomes": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": [
+       "not_ready",
+       "ready_with_support",
+       "ready",
+       "ready_for_stretch']::TEXT["
+      ]
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "gate_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "catalog_gate_requirements": {
+   "name": "catalog_gate_requirements",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "gate_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "requirement_kind": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "requirement_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "notes": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "gate_code",
+      "requirement_kind",
+      "requirement_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "cohorts": {
+   "name": "cohorts",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_title": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "domain_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "role_cohort_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "start_date": {
+     "type": "date",
+     "nullable": true,
+     "default": null
+    },
+    "due_date": {
+     "type": "date",
+     "nullable": true,
+     "default": null
+    },
+    "common_assessment_date": {
+     "type": "date",
+     "nullable": true,
+     "default": null
+    },
+    "progress_check_max_per_module": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 3
+     }
+    },
+    "assessment_pass_percentage": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 80
+     }
+    },
+    "next_cohort_id": {
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    "is_legacy_skill_target_wrapper": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "status": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "active"
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "cohort_code"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "col": "next_cohort_id",
+     "table": "cohorts",
+     "refCol": "id",
+     "onDelete": "set null"
+    }
+   ],
+   "updatedAt": true
+  },
+  "cohort_enrollments": {
+   "name": "cohort_enrollments",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "enrolled_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "status": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "active"
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "cohort_id",
+      "employee_id"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "col": "cohort_id",
+     "table": "cohorts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": true
+  },
+  "employee_persona_assignments": {
+   "name": "employee_persona_assignments",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "persona_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "role_progression_code": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "assigned_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "employee_id",
+      "persona_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "learner_progress": {
+   "name": "learner_progress",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "module_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "chapter_code": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "status": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "not_started"
+     }
+    },
+    "started_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    "completed_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    "is_locked": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "name": "uq_learner_progress_module",
+     "cols": [
+      "cohort_id",
+      "employee_id",
+      "module_code"
+     ],
+     "where": [
+      {
+       "col": "chapter_code",
+       "isNull": true
+      }
+     ]
+    },
+    {
+     "name": "uq_learner_progress_chapter",
+     "cols": [
+      "cohort_id",
+      "employee_id",
+      "module_code",
+      "chapter_code"
+     ],
+     "where": [
+      {
+       "col": "chapter_code",
+       "isNull": false
+      }
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "col": "cohort_id",
+     "table": "cohorts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": true
+  },
+  "chapter_lock_events": {
+   "name": "chapter_lock_events",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "chapter_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "module_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "triggered_by_assessment_id": {
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    "reason": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "unlocked_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [
+    {
+     "col": "cohort_id",
+     "table": "cohorts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": true
+  },
+  "assessment_instances": {
+   "name": "assessment_instances",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "blueprint_code": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "module_code": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "chapter_code": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "kind": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "attempt_number": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 1
+     }
+    },
+    "generated_questions": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "learner_responses": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "score": {
+     "type": "number",
+     "nullable": true,
+     "default": null
+    },
+    "weak_topic_tags": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "strong_topic_tags": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "agent_action": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "agent_rationale": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "status": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "in_progress"
+     }
+    },
+    "started_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "completed_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "locks_retake_until_chapters": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "name": "assessment_instances_attempt_uniq",
+     "cols": [
+      "account_id",
+      "cohort_id",
+      "employee_id",
+      "coalesce:blueprint_code,chapter_code,module_code",
+      "attempt_number"
+     ],
+     "where": null
+    }
+   ],
+   "fks": [
+    {
+     "col": "cohort_id",
+     "table": "cohorts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": true
+  },
+  "micro_learnings": {
+   "name": "micro_learnings",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "source_assessment_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "failed_question": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "learner_answer": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "correct_answer": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "why_wrong": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "teaching_content_outline": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "practical_activity": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "chapters": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "status": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "pending"
+     }
+    },
+    "completed_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "topic_tag": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "module_code": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "kind": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "micro_learning"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [
+    {
+     "col": "cohort_id",
+     "table": "cohorts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    },
+    {
+     "col": "source_assessment_id",
+     "table": "assessment_instances",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": true
+  },
+  "readiness_gate_results": {
+   "name": "readiness_gate_results",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "gate_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "outcome": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "ai_recommendation": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "ai_rationale": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "manager_decision": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "manager_notes": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "manager_signed_off_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    "assessor_decision": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "assessor_notes": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "assessor_signed_off_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [
+    {
+     "col": "cohort_id",
+     "table": "cohorts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": true
+  },
+  "learner_analytics": {
+   "name": "learner_analytics",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "total_assessment_attempts": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "total_retakes": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "total_micro_learnings": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "rolling_weak_topic_tags": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "rolling_strong_topic_tags": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "time_to_readiness_days": {
+     "type": "number",
+     "nullable": true,
+     "default": null
+    },
+    "last_activity_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "cohort_id",
+      "employee_id"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "col": "cohort_id",
+     "table": "cohorts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": true
+  },
+  "promotion_signals": {
+   "name": "promotion_signals",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_id": {
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    "next_cohort_id": {
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "current_role_cohort": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "target_role_cohort": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "delta_module_codes": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "signal_strength": {
+     "type": "number",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0.5
+     }
+    },
+    "triggered_by": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "readiness_gate"
+     }
+    },
+    "manager_decision": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "manager_notes": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "status": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "open"
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [
+    {
+     "col": "cohort_id",
+     "table": "cohorts",
+     "refCol": "id",
+     "onDelete": "set null"
+    },
+    {
+     "col": "next_cohort_id",
+     "table": "cohorts",
+     "refCol": "id",
+     "onDelete": "set null"
+    }
+   ],
+   "updatedAt": true
+  },
+  "competency_catalog": {
+   "name": "competency_catalog",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "competency_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "track_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "competency_name": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "short_description": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "supporting_skills": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "risk_critical": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "evidence_needed": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "display_order": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "competency_id"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "role_competency_requirements": {
+   "name": "role_competency_requirements",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "role_cohort_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "competency_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "required_level": {
+     "type": "int",
+     "nullable": false,
+     "default": null
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "role_cohort_code",
+      "competency_id"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "persona_competency_profiles": {
+   "name": "persona_competency_profiles",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "persona_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "competency_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "current_level": {
+     "type": "int",
+     "nullable": false,
+     "default": null
+    },
+    "short_rationale": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "confidence": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "medium"
+     }
+    },
+    "validation_needed": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "persona_code",
+      "competency_id"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "module_competency_tags": {
+   "name": "module_competency_tags",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "module_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "primary_competency_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "secondary_competency_ids": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "risk_critical": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "default_delivery": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "full_module"
+     }
+    },
+    "can_be_microlearning": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": true
+     }
+    },
+    "can_be_diagnostic_only": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": true
+     }
+    },
+    "can_be_skipped_after_validation": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "module_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "persona_module_adaptations": {
+   "name": "persona_module_adaptations",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "persona_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "module_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "adaptation_type": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "reason": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "visible_to_learner": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": true
+     }
+    },
+    "manager_note": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "section_overrides": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "persona_code",
+      "module_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "employee_capability_proficiency": {
+   "name": "employee_capability_proficiency",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "capability_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "current_level": {
+     "type": "int",
+     "nullable": false,
+     "default": null
+    },
+    "source": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "seeded"
+     }
+    },
+    "confidence": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "medium"
+     }
+    },
+    "validation_needed": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "short_rationale": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "last_updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "employee_id",
+      "capability_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "role_capability_requirements": {
+   "name": "role_capability_requirements",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "role_cohort_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "capability_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "required_level": {
+     "type": "int",
+     "nullable": false,
+     "default": null
+    },
+    "criticality": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "standard"
+     }
+    },
+    "source_module_codes": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "{}"
+     }
+    },
+    "notes": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "role_cohort_code",
+      "capability_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "cohort_announcements": {
+   "name": "cohort_announcements",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "author_employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "body": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "pinned": {
+     "type": "boolean",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": false
+     }
+    },
+    "posted_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [],
+   "updatedAt": true
+  },
+  "cohort_sessions": {
+   "name": "cohort_sessions",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "kind": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "lead_led"
+     }
+    },
+    "title": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "description": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "host_employee_id": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "starts_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": null
+    },
+    "duration_minutes": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 60
+     }
+    },
+    "capacity": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 30
+     }
+    },
+    "joined_count": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "teams_link": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "location": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "tags": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [],
+   "updatedAt": true
+  },
+  "cohort_session_attendees": {
+   "name": "cohort_session_attendees",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "session_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "status": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "joined"
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "name": "idx_cohort_session_attendees_unique",
+     "cols": [
+      "session_id",
+      "employee_id"
+     ],
+     "where": null
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "cohort_study_groups": {
+   "name": "cohort_study_groups",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "cohort_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "title": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "focus": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "schedule_text": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "next_meeting_at": {
+     "type": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    "member_employee_ids": {
+     "type": "array",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": []
+     }
+    },
+    "teams_link": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [],
+   "updatedAt": true
+  },
+  "persona_profile_basics": {
+   "name": "persona_profile_basics",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "persona_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "data": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "persona_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "persona_career_here": {
+   "name": "persona_career_here",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "persona_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "data": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "persona_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "persona_aspiration": {
+   "name": "persona_aspiration",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "persona_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "data": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "persona_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "persona_manager_feedback": {
+   "name": "persona_manager_feedback",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "persona_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "feedback_at": {
+     "type": "date",
+     "nullable": true,
+     "default": null
+    },
+    "author_label": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "sentiment": {
+     "type": "text",
+     "nullable": true,
+     "default": {
+      "kind": "value",
+      "value": "positive"
+     }
+    },
+    "body": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "display_order": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [],
+   "updatedAt": true
+  },
+  "persona_stretch_tasks": {
+   "name": "persona_stretch_tasks",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "persona_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "title": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "detail": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "status": {
+     "type": "text",
+     "nullable": true,
+     "default": {
+      "kind": "value",
+      "value": "in_progress"
+     }
+    },
+    "display_order": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [],
+   "updatedAt": true
+  },
+  "persona_potential_roles": {
+   "name": "persona_potential_roles",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "persona_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "role_title": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "fit_percent": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 50
+     }
+    },
+    "horizon_months": {
+     "type": "int",
+     "nullable": true,
+     "default": null
+    },
+    "rationale": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "display_order": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [],
+   "fks": [],
+   "updatedAt": true
+  },
+  "persona_succession_notes": {
+   "name": "persona_succession_notes",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "persona_code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "data": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "persona_code"
+     ]
+    }
+   ],
+   "fks": [],
+   "updatedAt": true
+  },
+  "workforce_groups": {
+   "name": "workforce_groups",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "parent_id": {
+     "type": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    "name": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "slug": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "kind": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "custom"
+     }
+    },
+    "description": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "sort_order": {
+     "type": "int",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": 0
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "parent_id",
+      "slug"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "col": "account_id",
+     "table": "accounts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    },
+    {
+     "col": "parent_id",
+     "table": "workforce_groups",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": true
+  },
+  "workforce_group_members": {
+   "name": "workforce_group_members",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "group_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "employee_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "group_id",
+      "employee_id"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "col": "account_id",
+     "table": "accounts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    },
+    {
+     "col": "group_id",
+     "table": "workforce_groups",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": false
+  },
+  "workforce_group_links": {
+   "name": "workforce_group_links",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "group_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "entity_type": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "entity_id": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "metadata": {
+     "type": "json",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": {}
+     }
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "group_id",
+      "entity_type",
+      "entity_id"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "col": "account_id",
+     "table": "accounts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    },
+    {
+     "col": "group_id",
+     "table": "workforce_groups",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": false
+  },
+  "workforce_group_compliance_rules": {
+   "name": "workforce_group_compliance_rules",
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": {
+      "kind": "uuid"
+     }
+    },
+    "account_id": {
+     "type": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    "code": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "label": {
+     "type": "text",
+     "nullable": false,
+     "default": null
+    },
+    "framework": {
+     "type": "text",
+     "nullable": false,
+     "default": {
+      "kind": "value",
+      "value": "CUSTOM"
+     }
+    },
+    "target_hours": {
+     "type": "number",
+     "nullable": true,
+     "default": null
+    },
+    "cadence": {
+     "type": "text",
+     "nullable": true,
+     "default": null
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false,
+     "default": {
+      "kind": "now"
+     }
+    }
+   },
+   "pk": [
+    "id"
+   ],
+   "uniques": [
+    {
+     "cols": [
+      "account_id",
+      "code"
+     ]
+    }
+   ],
+   "fks": [
+    {
+     "col": "account_id",
+     "table": "accounts",
+     "refCol": "id",
+     "onDelete": "cascade"
+    }
+   ],
+   "updatedAt": true
+  }
+ }
+}

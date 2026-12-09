@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 
 export interface HubCohort {
   id: string;
@@ -210,7 +210,7 @@ export function useCohortHub({ accountId, employeeId, employeesById }: UseArgs):
 
     (async () => {
       // 1. find active enrollment
-      const { data: enrollments } = await supabase
+      const { data: enrollments } = await db
         .from("cohort_enrollments")
         .select("cohort_id")
         .eq("account_id", accountId)
@@ -222,7 +222,7 @@ export function useCohortHub({ accountId, employeeId, employeesById }: UseArgs):
       // Fallback for demo: if the learner is not enrolled, show the account's
       // canonical cohort (resolved by code so white-label clones work too).
       if (!cohortId) {
-        const { data: fallbackCohort } = await supabase
+        const { data: fallbackCohort } = await db
           .from("cohorts")
           .select("id")
           .eq("account_id", accountId)
@@ -248,16 +248,16 @@ export function useCohortHub({ accountId, employeeId, employeesById }: UseArgs):
         studyGroupsRes,
         tracksRes,
       ] = await Promise.all([
-        supabase.from("cohorts").select("*").eq("id", cohortId).maybeSingle(),
-        supabase.from("catalog_modules").select("module_code,module_title,learning_track_code,display_order").eq("account_id", accountId),
-        supabase.from("learner_progress").select("employee_id,module_code,chapter_code,status").eq("account_id", accountId).eq("cohort_id", cohortId),
-        supabase.from("catalog_chapters").select("module_code,chapter_code,display_order,topic_tags").eq("account_id", accountId),
-        supabase.from("cohort_enrollments").select("employee_id").eq("account_id", accountId).eq("cohort_id", cohortId).eq("status", "active"),
-        supabase.from("mentor_assignments").select("*").eq("account_id", accountId).eq("mentee_employee_id", employeeId).eq("status", "active").maybeSingle(),
-        supabase.from("cohort_sessions").select("*").eq("account_id", accountId).eq("cohort_id", cohortId).order("starts_at", { ascending: true }),
-        supabase.from("cohort_announcements").select("*").eq("account_id", accountId).eq("cohort_id", cohortId).eq("pinned", true).order("posted_at", { ascending: false }).limit(5),
-        supabase.from("cohort_study_groups").select("*").eq("account_id", accountId).eq("cohort_id", cohortId),
-        supabase.from("learning_tracks").select("code,name,display_order").eq("account_id", accountId),
+        db.from("cohorts").select("*").eq("id", cohortId).maybeSingle(),
+        db.from("catalog_modules").select("module_code,module_title,learning_track_code,display_order").eq("account_id", accountId),
+        db.from("learner_progress").select("employee_id,module_code,chapter_code,status").eq("account_id", accountId).eq("cohort_id", cohortId),
+        db.from("catalog_chapters").select("module_code,chapter_code,display_order,topic_tags").eq("account_id", accountId),
+        db.from("cohort_enrollments").select("employee_id").eq("account_id", accountId).eq("cohort_id", cohortId).eq("status", "active"),
+        db.from("mentor_assignments").select("*").eq("account_id", accountId).eq("mentee_employee_id", employeeId).eq("status", "active").maybeSingle(),
+        db.from("cohort_sessions").select("*").eq("account_id", accountId).eq("cohort_id", cohortId).order("starts_at", { ascending: true }),
+        db.from("cohort_announcements").select("*").eq("account_id", accountId).eq("cohort_id", cohortId).eq("pinned", true).order("posted_at", { ascending: false }).limit(5),
+        db.from("cohort_study_groups").select("*").eq("account_id", accountId).eq("cohort_id", cohortId),
+        db.from("learning_tracks").select("code,name,display_order").eq("account_id", accountId),
       ]);
 
       if (cancelled) return;

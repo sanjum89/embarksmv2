@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback, type ReactNode } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { useAccount } from "@/contexts/AccountContext";
 
 export type WorkforceGroupKind = "office" | "function" | "team" | "initiative" | "custom";
@@ -98,10 +98,10 @@ export function WorkforceGroupProvider({ children }: { children: ReactNode }) {
     }
     setLoading(true);
     const [g, m, l, r] = await Promise.all([
-      supabase.from("workforce_groups").select("*").eq("account_id", activeAccountId).order("sort_order"),
-      supabase.from("workforce_group_members").select("*").eq("account_id", activeAccountId),
-      supabase.from("workforce_group_links").select("*").eq("account_id", activeAccountId),
-      supabase.from("workforce_group_compliance_rules").select("*").eq("account_id", activeAccountId),
+      db.from("workforce_groups").select("*").eq("account_id", activeAccountId).order("sort_order"),
+      db.from("workforce_group_members").select("*").eq("account_id", activeAccountId),
+      db.from("workforce_group_links").select("*").eq("account_id", activeAccountId),
+      db.from("workforce_group_compliance_rules").select("*").eq("account_id", activeAccountId),
     ]);
     setGroups((g.data as any) ?? []);
     setMembers((m.data as any) ?? []);
@@ -184,7 +184,7 @@ export function WorkforceGroupProvider({ children }: { children: ReactNode }) {
 
   const toggleEnabled = useCallback(async (next: boolean) => {
     if (!activeAccountId) throw new Error("No active account");
-    const { error } = await supabase.from("accounts").update({ workforce_groups_enabled: next } as any).eq("id", activeAccountId);
+    const { error } = await db.from("accounts").update({ workforce_groups_enabled: next } as any).eq("id", activeAccountId);
     if (error) throw error;
     setEnabledOverride(next);
     if (!next) {

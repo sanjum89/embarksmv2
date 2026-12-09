@@ -9,7 +9,7 @@
 // diagnostic ALSO writes per-chapter learner_progress rows so the lens UI
 // reflects which chapters were skipped vs reopened).
 
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { PASS_MARK } from "@/hooks/useLearnerJourney";
 
 /** At most two gap modules per passed-with-gaps assessment. */
@@ -107,7 +107,7 @@ export async function handleAssessmentSubmission(
   // quiz): reopen every completed chapter of this module taught before it.
   if (!passed && reopenedChapterCodes.length === 0) {
     try {
-      const { data: done } = await supabase
+      const { data: done } = await db
         .from("learner_progress")
         .select("chapter_code, status")
         .eq("account_id", accountId)
@@ -132,7 +132,7 @@ export async function handleAssessmentSubmission(
     // Next attempt number for this assessment key.
     let attemptNumber = 1;
     try {
-      const q = supabase
+      const q = db
         .from("assessment_instances")
         .select("attempt_number")
         .eq("account_id", accountId)
@@ -153,7 +153,7 @@ export async function handleAssessmentSubmission(
 
     const status = passed ? "completed" : "locked";
 
-    const { data: inserted, error: insertErr } = await supabase
+    const { data: inserted, error: insertErr } = await db
       .from("assessment_instances")
       .insert([
         {
@@ -185,7 +185,7 @@ export async function handleAssessmentSubmission(
   let microLearningRequested = false;
   if (gapPass) {
     microLearningRequested = true;
-    supabase.functions
+    db.functions
       .invoke("embarksmv2-generate-micro-learning", {
         body: {
           accountId,
@@ -219,13 +219,13 @@ export async function handleAssessmentSubmission(
         reason: `reopened_after_${sourceKind}_fail`,
         triggered_by_assessment_id: instanceId,
       }));
-      const { error: lockErr } = await supabase.from("chapter_lock_events").insert(rows as any);
+      const { error: lockErr } = await db.from("chapter_lock_events").insert(rows as any);
       if (lockErr) throw lockErr;
 
       // Reset learner_progress for the reopened chapters so the journey shows
       // them as "in_progress" again instead of completed.
       for (const chCode of reopenedChapterCodes) {
-        const { data: existing } = await supabase
+        const { data: existing } = await db
           .from("learner_progress")
           .select("id")
           .eq("account_id", accountId)
@@ -235,7 +235,7 @@ export async function handleAssessmentSubmission(
           .eq("chapter_code", chCode)
           .maybeSingle();
         if (existing?.id) {
-          await supabase
+          await db
             .from("learner_progress")
             .update({ status: "in_progress", completed_at: null })
             .eq("id", existing.id);

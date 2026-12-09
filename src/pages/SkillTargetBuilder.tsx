@@ -35,7 +35,7 @@ import { useAccount } from "@/contexts/AccountContext";
 import { AssessmentCreator } from "@/components/skill-target/AssessmentCreator";
 import type { StepItem, LearningModule, Assessment, RolePlay } from "@/types/learning";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { getRecommendationsForUser } from "@/lib/skillRecommendations";
 
 type ContentItem =
@@ -234,7 +234,7 @@ export default function SkillTargetBuilder() {
     setIsSearching(true);
 
     try {
-      const { data, error } = await supabase.functions.invoke("embarksmv2-content-search", {
+      const { data, error } = await db.functions.invoke("embarksmv2-content-search", {
         body: { query: q, contentCatalog: buildContentCatalog(mockLearningModules, mockAssessments, mockRolePlayBank) },
       });
 

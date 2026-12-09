@@ -41,7 +41,7 @@ interface ChatMessage {
   isNudge?: boolean;
 }
 
-const LEARNPATH_CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/embarksmv2-learnpath-chat`;
+const LEARNPATH_CHAT_URL = "/api/fn/embarksmv2-learnpath-chat";
 const MAX_TRANSCRIPT_CONTEXT_CHARS = 5000;
 
 /**
@@ -417,7 +417,6 @@ export function EmbarkChat() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           },
           body: JSON.stringify({
             messages: conversationMessages.map((message) => ({

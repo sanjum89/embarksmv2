@@ -1,7 +1,7 @@
 type Msg = { role: "user" | "assistant"; content: string };
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/embarksmv2-chat`;
-const ROLE_PLAY_CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/embarksmv2-role-play-chat`;
+const CHAT_URL = "/api/fn/embarksmv2-chat";
+const ROLE_PLAY_CHAT_URL = "/api/fn/embarksmv2-role-play-chat";
 
 export async function streamChat({
   messages,
@@ -18,7 +18,6 @@ export async function streamChat({
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
     },
     body: JSON.stringify({ messages }),
   });
@@ -117,7 +116,6 @@ export async function streamRolePlayChat({
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
       },
       body: JSON.stringify({ messages, rolePlayContext, ...(summarize && { summarize: true }) }),
     });

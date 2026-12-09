@@ -4,8 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import type { PodcastScript } from "@/data/podcastTranscripts";
 
-const TTS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/embarksmv2-elevenlabs-tts`;
-const VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"; // George
 
 interface Props {
   script: PodcastScript;
@@ -131,43 +129,21 @@ export function EmbarkPodcastPlayer({ script, staticAudioUrl }: Props) {
       audioRef.current = null;
     }
 
-    try {
-      const resp = await fetch(TTS_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-        },
-        body: JSON.stringify({ text: fullText.slice(0, 4500), voiceId: VOICE_ID }),
-      });
-
-      if (!resp.ok) throw new Error("TTS unavailable");
-
-      const blob = await resp.blob();
-      const url = URL.createObjectURL(blob);
-      const audio = new Audio(url);
-      audio.playbackRate = speed;
-      audioRef.current = audio;
-
-      attachEvents(audio, true);
-
-      await audio.play();
+    // Narration uses the browser's speech synthesis. (The ElevenLabs route this used to try first was never
+    // configured in production — no ELEVENLABS_API_KEY — so playback always landed here; it was removed with
+    // the Supabase migration.)
+    if ("speechSynthesis" in window) {
+      const utterance = new SpeechSynthesisUtterance(fullText.slice(0, 3000));
+      utterance.rate = speed;
+      utterance.onend = () => {
+        setStatus("idle");
+        setProgress(0);
+      };
+      speechSynthesis.speak(utterance);
       setStatus("playing");
-    } catch {
-      if ("speechSynthesis" in window) {
-        const utterance = new SpeechSynthesisUtterance(fullText.slice(0, 3000));
-        utterance.rate = speed;
-        utterance.onend = () => {
-          setStatus("idle");
-          setProgress(0);
-        };
-        speechSynthesis.speak(utterance);
-        setStatus("playing");
-      } else {
-        setStatus("error");
-        setErrorMsg("Audio not available.");
-      }
+    } else {
+      setStatus("error");
+      setErrorMsg("Audio not available.");
     }
   }, [fullText, status, speed, isStatic, attachEvents]);
 

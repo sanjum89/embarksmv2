@@ -9,7 +9,7 @@
 // chapter reopen, lock).
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { resolveAssessment, STEP_TO_ASSESSMENT } from "@/lib/assessmentGates";
 import type { Assessment } from "@/types/learning";
 import type { SkillTarget } from "@/types/learning";
@@ -191,7 +191,7 @@ export function useResolvedAssessment(
     (async () => {
       try {
         // 2. catalog_chapters quiz path (e.g. bk1.midpoint).
-        const { data: chapterRow } = await supabase
+        const { data: chapterRow } = await db
           .from("catalog_chapters")
           .select("chapter_code, module_code, chapter_title, content_type, diagnostic_questions")
           .eq("account_id", accountId)
@@ -223,7 +223,7 @@ export function useResolvedAssessment(
         }
 
         // 3. catalog_assessment_blueprints path.
-        const { data: bp } = await supabase
+        const { data: bp } = await db
           .from("catalog_assessment_blueprints")
           .select(
             "blueprint_code, module_code, scope, assessment_title, passing_score, topic_outline",

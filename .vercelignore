@@ -1,0 +1,8 @@
+# Never upload local data, backups, screenshots or secrets with `vercel deploy`.
+.data
+.env
+.env.*
+!.env.example
+supabase/.temp
+node_modules
+dist

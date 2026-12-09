@@ -20,7 +20,7 @@ import { getHandsOnScenarios } from "@/data/handsOnScenarios";
 import { mockRolePlayBank, moduleRolePlayMap } from "@/data/mock";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { InlineQuiz, extractInlineQuizzes, type InlineQuizSubmitResult } from "./InlineQuiz";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 
 export interface CohortChapterContext {
   accountId: string;
@@ -140,7 +140,7 @@ export function EmbarkModuleContent({ module, skillTargetTitle, learningFormat, 
     try {
       const { accountId, employeeId, cohortId, moduleCode, chapterCode } = cohortContext;
       // Check for an existing row
-      const { data: existing } = await supabase
+      const { data: existing } = await db
         .from("learner_progress")
         .select("id, started_at")
         .eq("account_id", accountId)
@@ -151,7 +151,7 @@ export function EmbarkModuleContent({ module, skillTargetTitle, learningFormat, 
         .maybeSingle();
       const now = new Date().toISOString();
       if (existing?.id) {
-        await supabase
+        await db
           .from("learner_progress")
           .update({
             status: "completed",
@@ -160,7 +160,7 @@ export function EmbarkModuleContent({ module, skillTargetTitle, learningFormat, 
           })
           .eq("id", existing.id);
       } else {
-        await supabase.from("learner_progress").insert({
+        await db.from("learner_progress").insert({
           account_id: accountId,
           employee_id: employeeId,
           cohort_id: cohortId,

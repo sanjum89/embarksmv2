@@ -1,74 +1,75 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
-import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { createContext, useCallback, useContext, useEffect, type ReactNode } from "react";
+
+// Site access works like Acme Embark: a single shared password checked on the server (/login), an HttpOnly
+// signed session cookie, and middleware that serves nothing — not this bundle, not /api — without it. So
+// if this code is running, the visitor holds a valid site session. The site identity sees every account.
+//
+// This context keeps the shape the app already uses (authUser, isSuperAdmin, allowedAccountIds, signOut).
+
+export interface SiteUser {
+  id: string;
+  email: string | null;
+  app_metadata: { role: "superadmin" };
+}
+
+const SITE_USER: SiteUser = { id: "site", email: null, app_metadata: { role: "superadmin" } };
 
 interface AuthContextType {
-  authUser: User | null;
+  authUser: SiteUser | null;
   authLoading: boolean;
+  authError: string | null;
   isSuperAdmin: boolean;
   allowedAccountIds: string[] | null; // null = all accounts visible
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  retry: () => void;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
-  authUser: null,
-  authLoading: true,
-  isSuperAdmin: false,
+  authUser: SITE_USER,
+  authLoading: false,
+  authError: null,
+  isSuperAdmin: true,
   allowedAccountIds: null,
-  signIn: async () => ({ error: "Not initialized" }),
+  retry: () => {},
   signOut: async () => {},
 });
 
+const SITE_CHECK_MS = 5 * 60 * 1000;
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [authUser, setAuthUser] = useState<User | null>(null);
-  const [authLoading, setAuthLoading] = useState(true);
-
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setAuthUser(session?.user ?? null);
-      setAuthLoading(false);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      // Use functional update so we only replace authUser when the identity actually changes.
-      // Supabase fires SIGNED_IN on token refresh and tab-focus restore — those produce a new
-      // User object for the same person. Keeping the old reference prevents cascading re-renders
-      // that cause child pages (My 360, Embark AI) to unmount and reload their data.
-      setAuthUser((prev) => {
-        const next = session?.user ?? null;
-        if (prev?.id === next?.id) return prev;
-        return next;
-      });
-    });
-
-    return () => subscription.unsubscribe();
+    // Site session expiry or logout in another tab: send this tab to the login page.
+    const check = async () => {
+      try {
+        const res = await fetch("/api/session", { credentials: "same-origin", cache: "no-store" });
+        if (res.status === 401) window.location.assign("/login");
+      } catch {
+        /* offline: try again later */
+      }
+    };
+    const onVisible = () => document.visibilityState === "visible" && check();
+    const timer = window.setInterval(check, SITE_CHECK_MS);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
 
-  const signIn = async (email: string, password: string): Promise<{ error: string | null }> => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error?.message ?? null };
-  };
-
-  const signOut = async () => {
-    await supabase.auth.signOut();
+  const signOut = useCallback(async () => {
     try {
       Object.keys(localStorage)
         .filter((k) => k.startsWith("signedInUsers_") || k.startsWith("lastActiveUser_") || k === "activeAccountId")
         .forEach((k) => localStorage.removeItem(k));
     } catch {}
-  };
-
-  const meta = authUser?.app_metadata ?? {};
-  const isSuperAdmin = meta.role === "superadmin";
-  const allowedAccountIds: string[] | null = isSuperAdmin
-    ? null
-    : Array.isArray(meta.account_ids) && meta.account_ids.length > 0
-      ? meta.account_ids
-      : null;
+    // Clears the HttpOnly site cookie server-side and shows the login page.
+    window.location.assign("/logout");
+  }, []);
 
   return (
-    <AuthContext.Provider value={{ authUser, authLoading, isSuperAdmin, allowedAccountIds, signIn, signOut }}>
+    <AuthContext.Provider
+      value={{ authUser: SITE_USER, authLoading: false, authError: null, isSuperAdmin: true, allowedAccountIds: null, retry: () => window.location.reload(), signOut }}
+    >
       {children}
     </AuthContext.Provider>
   );

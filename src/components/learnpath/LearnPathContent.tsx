@@ -25,7 +25,7 @@ import { getAssignedSkillTargetsForUser, orderSkillTargets } from "@/lib/skillTa
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { StepType } from "@/types/learning";
 import { findCohortChapterLocation, findNextCohortChapter } from "@/lib/cohortNextChapter";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 
 export interface UnifiedStep {
   stepId: string;
@@ -224,7 +224,7 @@ export function EmbarkContent() {
   useEffect(() => {
     if (!activeAccountId || !employeeId) return;
     let cancelled = false;
-    supabase
+    db
       .from("employee_persona_assignments")
       .select("persona_code")
       .eq("account_id", activeAccountId)
@@ -266,7 +266,7 @@ export function EmbarkContent() {
     }
     let cancelled = false;
     (async () => {
-      const { data: lockRow } = await supabase
+      const { data: lockRow } = await db
         .from("assessment_instances")
         .select("locks_retake_until_chapters")
         .eq("account_id", activeAccountId)
@@ -283,7 +283,7 @@ export function EmbarkContent() {
         if (!cancelled) setLockedRemainingCodes([]);
         return;
       }
-      const { data: prog } = await supabase
+      const { data: prog } = await db
         .from("learner_progress")
         .select("chapter_code, status")
         .eq("account_id", activeAccountId)
@@ -635,7 +635,7 @@ export function EmbarkContent() {
                 const scorePct = Math.round((result.correctCount / result.total) * 100);
                 try {
                   // Record the attempt for manager analytics + audit trail.
-                  const { data: instance } = await supabase
+                  const { data: instance } = await db
                     .from("assessment_instances")
                     .insert([{
                       account_id: activeAccountId,
@@ -651,7 +651,7 @@ export function EmbarkContent() {
                     .select("id")
                     .maybeSingle();
 
-                  supabase.functions.invoke("embarksmv2-generate-micro-learning", {
+                  db.functions.invoke("embarksmv2-generate-micro-learning", {
                     body: {
                       accountId: activeAccountId,
                       cohortId: journey.cohort.id,
@@ -685,7 +685,7 @@ export function EmbarkContent() {
                   const isWrong = wrongSet.has(chapterCode);
                   const status = isWrong ? "in_progress" : "completed";
                   const outcome = isWrong ? "wrong" : "correct";
-                  const { data: existing } = await supabase
+                  const { data: existing } = await db
                     .from("learner_progress")
                     .select("id, started_at, metadata")
                     .eq("account_id", activeAccountId)
@@ -697,14 +697,14 @@ export function EmbarkContent() {
                   const baseMeta = (existing?.metadata as any) ?? {};
                   const metadata = { ...baseMeta, diagnostic_outcome: outcome, diagnostic_submitted_at: submittedAt };
                   if (existing?.id) {
-                    await supabase.from("learner_progress").update({
+                    await db.from("learner_progress").update({
                       status,
                       completed_at: isWrong ? null : now,
                       started_at: existing.started_at ?? now,
                       metadata,
                     }).eq("id", existing.id);
                   } else {
-                    await supabase.from("learner_progress").insert({
+                    await db.from("learner_progress").insert({
                       account_id: activeAccountId,
                       employee_id: employeeId,
                       cohort_id: cohortId,
@@ -719,7 +719,7 @@ export function EmbarkContent() {
                 }
                 // Synthetic module-level diagnostic row (chapter_code = '__diag') so we can
                 // rehydrate the reopens store on reload.
-                const { data: diagExisting } = await supabase
+                const { data: diagExisting } = await db
                   .from("learner_progress")
                   .select("id")
                   .eq("account_id", activeAccountId)
@@ -737,13 +737,13 @@ export function EmbarkContent() {
                   },
                 };
                 if (diagExisting?.id) {
-                  await supabase.from("learner_progress").update({
+                  await db.from("learner_progress").update({
                     status: "completed",
                     completed_at: now,
                     metadata: diagMeta,
                   }).eq("id", diagExisting.id);
                 } else {
-                  await supabase.from("learner_progress").insert({
+                  await db.from("learner_progress").insert({
                     account_id: activeAccountId,
                     employee_id: employeeId,
                     cohort_id: cohortId,

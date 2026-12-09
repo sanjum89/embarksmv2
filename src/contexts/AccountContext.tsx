@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from "react";
 import type { Account, AccountData } from "@/types/account";
 import type { NormalizedAccount } from "@/types/account-v2";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { buildDefaultAccount, generateFallbackData, buildDefaultNormalized, buildPinnacleNormalized, buildRathbonesNormalized, buildUBSNormalized } from "@/lib/accountDefaults";
 import { seedDemoNotifications, bootstrapInitialNotifications } from "@/data/agentOneSeeds";
 import { parseAccountJSON } from "@/lib/accountParser";
@@ -173,22 +173,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [switching, setSwitching] = useState(false);
   const switchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Tracks whether accounts have been successfully loaded for the current session.
-  // Prevents SIGNED_IN events (token refresh, tab focus) from re-running loadAccounts.
-  const accountsLoadedRef = useRef(false);
-
   useEffect(() => {
     loadAccounts();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") {
-        accountsLoadedRef.current = false;
-        loadAccounts();
-      } else if (event === "SIGNED_IN" && !accountsLoadedRef.current) {
-        // Only fires on first login from unauthenticated state, not on token refresh/tab focus
-        loadAccounts();
-      }
-    });
-    return () => subscription.unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -211,23 +197,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const loadAccounts = async () => {
     setLoading(true);
 
-    // Determine which accounts this auth user is allowed to see
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      setAccounts([]);
-      setActiveAccountId(null);
-      setLoading(false);
-      return;
-    }
-    const appMeta = session.user.app_metadata ?? {};
-    const isSuperAdmin = appMeta.role === "superadmin";
-    const allowedIds: string[] | null = isSuperAdmin
-      ? null
-      : Array.isArray(appMeta.account_ids) && appMeta.account_ids.length > 0
-        ? appMeta.account_ids
-        : [];
+    // The site password (server-side session) grants access to every account, as the shared superadmin.
+    const isSuperAdmin = true;
+    const allowedIds: string[] | null = null;
 
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from("accounts")
       .select("*")
       .order("created_at", { ascending: true });
@@ -253,7 +227,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
     if (accts.length === 0 && isSuperAdmin) {
       const defaultAcct = buildDefaultAccount();
-      const { data: existing } = await supabase
+      const { data: existing } = await db
         .from("accounts")
         .select("*")
         .eq("is_default", true)
@@ -266,7 +240,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           is_default: row.is_default, data: row.data as AccountData, created_at: row.created_at,
         }));
       } else {
-        const { data: inserted, error: insertError } = await supabase
+        const { data: inserted, error: insertError } = await db
           .from("accounts")
           .insert({
             name: defaultAcct.name,
@@ -299,7 +273,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const UBS_CANONICAL_ID = "7b8c9d0e-1f2a-4b3c-8d4e-5f6a7b8c9d0e";
     const hasUBS = accts.some((a) => a.id === UBS_CANONICAL_ID || a.name === "UBS");
     if (!hasUBS) {
-      const { data: ubsInserted, error: ubsError } = await supabase
+      const { data: ubsInserted, error: ubsError } = await db
         .from("accounts")
         .upsert({
           id: UBS_CANONICAL_ID,
@@ -335,7 +309,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const PINNACLE_CANONICAL_ID = "08b9c4d5-f4ec-44bb-8bc2-099d9848f465";
     const hasPinnacle = accts.some((a) => a.name === "Pinnacle Capital");
     if (!hasPinnacle) {
-      const { data: pinnacleInserted, error: pinnacleError } = await supabase
+      const { data: pinnacleInserted, error: pinnacleError } = await db
         .from("accounts")
         .upsert({
           id: PINNACLE_CANONICAL_ID,
@@ -487,7 +461,6 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     }
 
     // Mark as loaded — prevents SIGNED_IN events (token refresh, tab focus) from re-triggering
-    accountsLoadedRef.current = true;
     setLoading(false);
   };
 
@@ -525,7 +498,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       }));
     }
 
-    const { data: inserted, error } = await supabase
+    const { data: inserted, error } = await db
       .from("accounts")
       .insert({
         name,
@@ -560,7 +533,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, [switchAccount]);
 
   const updateAccount = useCallback(async (id: string, fields: { logo?: string | null; accent_color?: string | null; logo_superlight?: string | null }) => {
-    const { error } = await supabase.from("accounts").update(fields).eq("id", id);
+    const { error } = await db.from("accounts").update(fields).eq("id", id);
     if (error) throw error;
 
     setAccounts((prev) =>
@@ -579,7 +552,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const acct = accounts.find((a) => a.id === id);
     if (!acct || acct.is_default) return;
 
-    const { error } = await supabase.from("accounts").delete().eq("id", id);
+    const { error } = await db.from("accounts").delete().eq("id", id);
     if (error) throw error;
 
     setAccounts((prev) => prev.filter((a) => a.id !== id));

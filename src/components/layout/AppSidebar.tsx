@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { useUser } from "@/contexts/UserContext";
 import { useAccount } from "@/contexts/AccountContext";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { useSidebarState } from "@/contexts/SidebarContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useTour } from "@/contexts/TourContext";
@@ -97,6 +97,7 @@ const legacyTeamItems: LegacyItem[] = [
 export function AppSidebar() {
   const { user, switchUser, setRole, availableUsers, signedInUserIds, loginUser, logoutUser } = useUser();
   const { activeAccount } = useAccount();
+  const { signOut } = useAuth();
   const { expanded, toggle } = useSidebarState();
   const { theme, toggleTheme, styleTheme, showLegacyModules } = useTheme();
   const tour = useTour();
@@ -144,12 +145,7 @@ export function AppSidebar() {
     logoutUser(userId);
     if (isLast) {
       // Last persona — perform full sign-out so the auth gate shows the login form
-      await supabase.auth.signOut();
-      try {
-        Object.keys(localStorage)
-          .filter((k) => k.startsWith("signedInUsers_") || k.startsWith("lastActiveUser_") || k === "activeAccountId")
-          .forEach((k) => localStorage.removeItem(k));
-      } catch {}
+      await signOut();
     }
   };
 

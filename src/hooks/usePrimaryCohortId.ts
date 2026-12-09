@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { useAccount } from "@/contexts/AccountContext";
 import { RATHBONES_COHORT_CODE, RATHBONES_COHORT_ID } from "@/data/managerDemoOverlay";
 
@@ -26,7 +26,7 @@ export function usePrimaryCohortId(): string {
     }
     let cancelled = false;
     (async () => {
-      const { data } = await supabase
+      const { data } = await db
         .from("cohorts")
         .select("id")
         .eq("account_id", activeAccountId)

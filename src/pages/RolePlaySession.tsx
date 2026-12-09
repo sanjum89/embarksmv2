@@ -261,12 +261,11 @@ export default function RolePlaySession() {
 
     try {
       const resp = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/embarksmv2-role-play-chat`,
+        "/api/fn/embarksmv2-role-play-chat",
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           },
           body: JSON.stringify({
             messages: [...history, { role: "user", content: "Please summarize and give me feedback on how I did." }],

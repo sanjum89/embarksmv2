@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { useAccount } from "@/contexts/AccountContext";
 import {
   COHORT_MODULES_FALLBACK,
@@ -53,22 +53,22 @@ export function useRathbonesPersonaOverlays(
       setState((s) => ({ ...s, loading: true }));
 
       const [cohortRes, modsRes, enrollRes, chsRes] = await Promise.all([
-        supabase
+        db
           .from("cohorts")
           .select("id,role_cohort_code")
           .eq("id", cohortId)
           .maybeSingle(),
-        supabase
+        db
           .from("catalog_modules")
           .select("module_code,module_title,progression_stage,display_order,role_cohort_code")
           .eq("account_id", accountId)
           .order("display_order"),
-        supabase
+        db
           .from("cohort_enrollments")
           .select("employee_id")
           .eq("account_id", accountId)
           .eq("cohort_id", cohortId),
-        supabase
+        db
           .from("catalog_chapters")
           .select("module_code")
           .eq("account_id", accountId),

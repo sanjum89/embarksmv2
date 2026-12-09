@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import type { ModuleAdaptation } from "@/lib/embarkAdaptation";
 import { diagnosticReopens } from "@/store/useDiagnosticReopens";
 
@@ -121,7 +121,7 @@ export function useLearnerJourney(
     (async () => {
       try {
         // 1. Active enrollment for this employee
-        const { data: enrollments, error: enErr } = await supabase
+        const { data: enrollments, error: enErr } = await db
           .from("cohort_enrollments")
           .select("cohort_id, status")
           .eq("account_id", accountId)
@@ -136,7 +136,7 @@ export function useLearnerJourney(
         }
 
         // 2. Cohort row
-        const { data: cohortRow, error: cohortErr } = await supabase
+        const { data: cohortRow, error: cohortErr } = await db
           .from("cohorts")
           .select("id, cohort_code, cohort_title, role_cohort_code, due_date, start_date")
           .eq("id", cohortId)
@@ -148,7 +148,7 @@ export function useLearnerJourney(
         }
 
         // 3. Tracks for the account
-        const { data: tracks, error: tErr } = await supabase
+        const { data: tracks, error: tErr } = await db
           .from("learning_tracks")
           .select("code, name, display_order")
           .eq("account_id", accountId)
@@ -156,7 +156,7 @@ export function useLearnerJourney(
         if (tErr) throw tErr;
 
         // 4. Modules for this cohort's role
-        const { data: modules, error: mErr } = await supabase
+        const { data: modules, error: mErr } = await db
           .from("catalog_modules")
           .select(
             "module_code, module_title, module_summary, learning_track_code, is_core_required, is_stretch_module, prerequisite_module_codes, display_order"
@@ -170,7 +170,7 @@ export function useLearnerJourney(
 
         // 5. Chapters for those modules
         const { data: chapters, error: chErr } = moduleCodes.length
-          ? await supabase
+          ? await db
               .from("catalog_chapters")
               .select(
                 "chapter_code, module_code, chapter_title, content_type, estimated_time_minutes, display_order, metadata"
@@ -182,7 +182,7 @@ export function useLearnerJourney(
         if (chErr) throw chErr;
 
         // 6. Learner progress
-        const { data: progress, error: prErr } = await supabase
+        const { data: progress, error: prErr } = await db
           .from("learner_progress")
           .select("module_code, chapter_code, status, metadata")
           .eq("account_id", accountId)
@@ -205,7 +205,7 @@ export function useLearnerJourney(
         });
 
         // 7. Open lock events (unlocked_at IS NULL = still locked)
-        const { data: lockEvents, error: lkErr } = await supabase
+        const { data: lockEvents, error: lkErr } = await db
           .from("chapter_lock_events")
           .select("module_code, chapter_code, unlocked_at, reason")
           .eq("account_id", accountId)
@@ -215,7 +215,7 @@ export function useLearnerJourney(
         if (lkErr) throw lkErr;
 
         // 7b. Persona for this employee + adaptations for that persona
-        const { data: personaRow } = await supabase
+        const { data: personaRow } = await db
           .from("employee_persona_assignments")
           .select("persona_code")
           .eq("account_id", accountId)
@@ -226,15 +226,15 @@ export function useLearnerJourney(
         let adaptationByModule = new Map<string, ModuleAdaptation>();
         if (personaCode && moduleCodes.length) {
           const [{ data: adapts }, { data: tags }, { data: reqs }, { data: profiles }, { data: comps }] = await Promise.all([
-            supabase.from("persona_module_adaptations").select("module_code, adaptation_type, reason, visible_to_learner, manager_note")
+            db.from("persona_module_adaptations").select("module_code, adaptation_type, reason, visible_to_learner, manager_note")
               .eq("account_id", accountId).eq("persona_code", personaCode).in("module_code", moduleCodes),
-            supabase.from("module_competency_tags").select("module_code, primary_competency_id, risk_critical")
+            db.from("module_competency_tags").select("module_code, primary_competency_id, risk_critical")
               .eq("account_id", accountId).in("module_code", moduleCodes),
-            supabase.from("role_competency_requirements").select("competency_id, required_level")
+            db.from("role_competency_requirements").select("competency_id, required_level")
               .eq("account_id", accountId).eq("role_cohort_code", cohortRow.role_cohort_code),
-            supabase.from("persona_competency_profiles").select("competency_id, current_level, validation_needed")
+            db.from("persona_competency_profiles").select("competency_id, current_level, validation_needed")
               .eq("account_id", accountId).eq("persona_code", personaCode),
-            supabase.from("competency_catalog").select("competency_id, competency_name").eq("account_id", accountId),
+            db.from("competency_catalog").select("competency_id, competency_name").eq("account_id", accountId),
           ]);
           const tagBy = new Map<string, { primary_competency_id: string; risk_critical: boolean }>();
           (tags ?? []).forEach((t) => tagBy.set(t.module_code, { primary_competency_id: t.primary_competency_id, risk_critical: !!t.risk_critical }));
@@ -317,7 +317,7 @@ export function useLearnerJourney(
         if (moduleCodes.length) {
           const [{ data: instances }, { data: chapterBlueprints }, { data: moduleBlueprints }, { data: micros }] =
             await Promise.all([
-              supabase
+              db
                 .from("assessment_instances")
                 .select(
                   "id, chapter_code, blueprint_code, module_code, score, attempt_number, completed_at, started_at, status, metadata, locks_retake_until_chapters",
@@ -326,19 +326,19 @@ export function useLearnerJourney(
                 .eq("employee_id", employeeId)
                 .eq("cohort_id", cohortId)
                 .in("module_code", moduleCodes),
-              supabase
+              db
                 .from("catalog_assessment_blueprints")
                 .select("chapter_code, passing_score")
                 .eq("account_id", accountId)
                 .in("module_code", moduleCodes)
                 .not("chapter_code", "is", null),
-              supabase
+              db
                 .from("catalog_assessment_blueprints")
                 .select("blueprint_code, module_code, scope, assessment_title, passing_score")
                 .eq("account_id", accountId)
                 .in("module_code", moduleCodes)
                 .in("scope", ["module_post", "milestone"] as any),
-              supabase
+              db
                 .from("micro_learnings")
                 .select(
                   "id, module_code, topic_tag, status, kind, teaching_content_outline, source_assessment_id, created_at",

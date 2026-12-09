@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 
 export interface EvidenceTask {
   evidenceTaskCode: string;
@@ -37,7 +37,7 @@ export function useEvidenceTask(
     setState({ task: null, isLoading: true });
 
     (async () => {
-      const { data } = await supabase
+      const { data } = await db
         .from("catalog_evidence_tasks")
         .select(
           "evidence_task_code, module_code, evidence_title, evidence_description, example_synthetic_evidence_summary, quality_indicators, submission_format, reviewer_role, required_for_gate",

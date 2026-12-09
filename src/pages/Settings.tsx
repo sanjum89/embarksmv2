@@ -13,7 +13,7 @@ import { useAccount } from "@/contexts/AccountContext";
 import { useAgentOne } from "@/contexts/AgentOneContext";
 import { BrandingPanelContent } from "@/components/account/BrandingPanel";
 import FeatureFlagsPanel from "@/components/admin/FeatureFlagsPanel";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -263,7 +263,7 @@ function DeveloperSection() {
     setRunning(true);
     setResult(null);
     try {
-      const { data, error } = await supabase.functions.invoke("embarksmv2-reset-rathbones-demo", { body: {} });
+      const { data, error } = await db.functions.invoke("embarksmv2-reset-rathbones-demo", { body: {} });
       if (error) throw error;
       setResult(JSON.stringify(data, null, 2));
       toast({ title: "Rathbones demo reset complete", description: "Learner journeys re-seeded from persona specs." });

@@ -8,7 +8,7 @@
  * — callers should then drop back to the legacy `getDemoOverlay()` path.
  */
 
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/integrations/db/client";
 import type {
   LearnerOverlay,
   LearnerStatus,
@@ -55,32 +55,32 @@ export async function loadEmployeeSignals(
   modules: LiveModule[],
 ): Promise<DbBundle> {
   const [progress, assessments, locks, micros, analytics] = await Promise.all([
-    supabase
+    db
       .from("learner_progress")
       .select("module_code, chapter_code, status, completed_at")
       .eq("account_id", accountId)
       .eq("cohort_id", cohortId)
       .eq("employee_id", employeeId),
-    supabase
+    db
       .from("assessment_instances")
       .select("id, module_code, score, attempt_number, completed_at, metadata, weak_topic_tags")
       .eq("account_id", accountId)
       .eq("cohort_id", cohortId)
       .eq("employee_id", employeeId)
       .order("completed_at", { ascending: false }),
-    supabase
+    db
       .from("chapter_lock_events")
       .select("module_code, chapter_code, reason, unlocked_at, created_at")
       .eq("account_id", accountId)
       .eq("cohort_id", cohortId)
       .eq("employee_id", employeeId),
-    supabase
+    db
       .from("micro_learnings")
       .select("id, failed_question, status, created_at, source_assessment_id")
       .eq("account_id", accountId)
       .eq("cohort_id", cohortId)
       .eq("employee_id", employeeId),
-    supabase
+    db
       .from("learner_analytics")
       .select("last_activity_at, total_assessment_attempts, total_retakes, total_micro_learnings")
       .eq("account_id", accountId)
@@ -100,7 +100,7 @@ export async function loadEmployeeSignals(
   );
   const chapterTitles: Record<string, string> = {};
   if (chapterCodes.length > 0) {
-    const { data: chapterRows } = await supabase
+    const { data: chapterRows } = await db
       .from("catalog_chapters")
       .select("chapter_code, chapter_title")
       .eq("account_id", accountId)
